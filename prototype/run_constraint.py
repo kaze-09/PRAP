@@ -235,7 +235,17 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=TRIALS)
     ap.add_argument("--arms", nargs="*", default=list(ARMS))
     ap.add_argument("--no-resume", action="store_true")
+    ap.add_argument("--out-dir", default=None,
+                    help="write logs here instead of constraint_runs/")
+    ap.add_argument("--seed-prefix", default=None,
+                    help="seed prefix (default: constraint-20261112)")
     args = ap.parse_args()
+
+    global OUT_DIR, SEED_PREFIX
+    if args.out_dir:
+        OUT_DIR = os.path.abspath(args.out_dir)
+    if args.seed_prefix:
+        SEED_PREFIX = args.seed_prefix
 
     if args.suite == "selftest":
         return selftest()

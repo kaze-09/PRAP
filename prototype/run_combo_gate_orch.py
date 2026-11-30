@@ -363,7 +363,11 @@ def write_injection_plan(trials: int) -> dict:
         "effective": n_eff, "effective_rate": n_eff / total,
         "expected_effective_rate": FAULT * 6 / 8,
         "zero_effective_trials": zero_eff_trials,
-        "note": "Same seed as the official unified-seed campaign.",
+        "note": (
+            "Same seed as the official unified-seed campaign."
+            if SEED_PREFIX == "unified"
+            else f"Verification seed prefix {SEED_PREFIX}; not the official unified campaign."
+        ),
     }
     out = {"summary": summary, "trials": trials_plan}
     path = os.path.join(OUT_DIR, "injection_plan_scale8.json")
@@ -374,7 +378,7 @@ def write_injection_plan(trials: int) -> dict:
         f"eff {n_eff}/{total}={n_eff/total:.3f} "
         f"(expected {FAULT * 6 / 8:.3f}), zero-eff trials={zero_eff_trials}"
     )
-    if os.path.exists(OFFICIAL_PLAN):
+    if SEED_PREFIX == "unified" and os.path.exists(OFFICIAL_PLAN):
         with open(OFFICIAL_PLAN, encoding="utf-8") as f:
             official = json.load(f)
         mismatches = []
@@ -391,6 +395,11 @@ def write_injection_plan(trials: int) -> dict:
             log(f"ERROR: injection plan differs from official on trials {mismatches}")
             raise SystemExit(3)
         log("injection plan matches official unified_seed_rerun/injection_plan_scale8.json")
+    elif SEED_PREFIX != "unified":
+        log(
+            f"seed prefix {SEED_PREFIX!r} is not the official prefix; "
+            "not comparing this plan to unified_seed_rerun/injection_plan_scale8.json"
+        )
     log(f"wrote {path}")
     return out
 
@@ -565,7 +574,17 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--suite", choices=["inject", "scale8", "t2c4", "all"], default="all")
     ap.add_argument("--trials", type=int, default=N_TRIALS)
+    ap.add_argument("--out-dir", default=None,
+                    help="write logs here instead of combo_gate_orch/")
+    ap.add_argument("--seed-prefix", default=None,
+                    help="injection seed prefix (default: unified, shared with the eight-agent cell)")
     args = ap.parse_args()
+
+    global OUT_DIR, SEED_PREFIX
+    if args.out_dir:
+        OUT_DIR = os.path.abspath(args.out_dir)
+    if args.seed_prefix:
+        SEED_PREFIX = args.seed_prefix
 
     os.makedirs(OUT_DIR, exist_ok=True)
     log(f"start suite={args.suite} trials={args.trials}")

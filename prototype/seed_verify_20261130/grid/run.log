@@ -1,0 +1,7 @@
+2026-11-30 09:28:13 start suite=inject trials=30
+2026-11-30 09:28:13 injection plan: inj 63/240=0.263, eff 51/240=0.212 (expected 0.225), zero-eff trials=[4, 17, 20, 28]
+2026-11-30 09:28:13 wrote /agent/repos/PRAP/prototype/seed_verify_20261130/grid/injection_plan_scale8.json
+2026-11-30 09:28:45 start suite=all trials=30
+2026-11-30 09:28:45 injection plan: inj 63/240=0.263, eff 51/240=0.212 (expected 0.225), zero-eff trials=[4, 17, 20, 28]
+2026-11-30 09:28:45 wrote /agent/repos/PRAP/prototype/seed_verify_20261130/grid/injection_plan_scale8.json
+2026-11-30 09:28:45 missing API keys: ['qwen', 'deepseek']

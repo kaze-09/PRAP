@@ -431,7 +431,17 @@ def main() -> int:
     ap.add_argument("--suite", choices=["inject", "scale8", "t2c4", "all"], default="all")
     ap.add_argument("--trials", type=int, default=N_TRIALS)
     ap.add_argument("--arms", type=str, default="")
+    ap.add_argument("--out-dir", default=None,
+                    help="write logs here instead of unified_seed_rerun/")
+    ap.add_argument("--seed-prefix", default=None,
+                    help="injection seed prefix (default: unified)")
     args = ap.parse_args()
+
+    global OUT_DIR, SEED_PREFIX
+    if args.out_dir:
+        OUT_DIR = os.path.abspath(args.out_dir)
+    if args.seed_prefix:
+        SEED_PREFIX = args.seed_prefix
 
     os.makedirs(OUT_DIR, exist_ok=True)
     log(f"start suite={args.suite} trials={args.trials}")

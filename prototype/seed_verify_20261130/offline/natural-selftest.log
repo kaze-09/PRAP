@@ -1,0 +1,4 @@
+
+===== natural-selftest =====
+SELFTEST OK: 10 instances, 5 templates, 100 stage-A units,
+classifier stubs, no truth leak in prompts, init_document intact.

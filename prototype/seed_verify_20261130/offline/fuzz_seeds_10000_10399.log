@@ -1,0 +1,5 @@
+
+===== fuzz-new-seeds =====
+seeds 10000..10399 x 300 max_hold=none: 0 violations
+seeds 10000..10399 x 300 max_hold=50: 0 violations
+new-seed fuzzer passed I1-I7
