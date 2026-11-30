@@ -1,0 +1,38 @@
+2026-11-30 17:28:02 +0800 BEGIN e1: /usr/bin/python3 run_e1.py
+2026-11-30 17:28:02 +0800 END e1: exit 0
+2026-11-30 17:28:02 +0800 BEGIN design-selftest: /usr/bin/python3 run_design_doc.py --suite selftest
+2026-11-30 17:28:02 +0800 END design-selftest: exit 0
+2026-11-30 17:28:02 +0800 BEGIN constraint-selftest: /usr/bin/python3 run_constraint.py --suite selftest
+2026-11-30 17:28:02 +0800 END constraint-selftest: exit 0
+2026-11-30 17:28:02 +0800 BEGIN natural-selftest: /usr/bin/python3 run_natural_error.py --selftest
+2026-11-30 17:28:02 +0800 END natural-selftest: exit 0
+2026-11-30 17:28:02 +0800 BEGIN fuzz-new-seeds: /usr/bin/python3 -c 
+import sys
+from fuzz_invariants import fuzz_seed
+start, n, events = 10000, 400, 300
+for label, max_hold in (("none", None), ("50", 50)):
+    bad = []
+    for seed in range(start, start + n):
+        bad.extend(fuzz_seed(seed, events, max_hold))
+    print(f"seeds {start}..{start + n - 1} x {events} max_hold={label}: "
+          f"{len(bad)} violations")
+    for v in bad[:20]:
+        print("  [VIOLATION]", v)
+    if bad:
+        sys.exit(1)
+print("new-seed fuzzer passed I1-I7")
+
+2026-11-30 17:28:13 +0800 END fuzz-new-seeds: exit 0
+2026-11-30 17:28:13 +0800 phase offline finished rc=0
+2026-11-30 17:28:13 +0800 BEGIN grid-inject: /usr/bin/python3 run_unified_confirmatory.py --suite inject --trials 30 --out-dir /agent/repos/PRAP/prototype/seed_verify_20261130/grid --seed-prefix verify-20261130
+2026-11-30 17:28:13 +0800 END grid-inject: exit 0
+2026-11-30 17:28:13 +0800 phase inject finished rc=0
+2026-11-30 17:28:13 +0800 BEGIN compare: /usr/bin/python3 summarize_seed_verify.py --root /agent/repos/PRAP/prototype/seed_verify_20261130
+2026-11-30 17:28:13 +0800 END compare: exit 0
+2026-11-30 17:28:13 +0800 phase compare finished rc=0
+2026-11-30 17:28:44 +0800 BEGIN grid-all: /usr/bin/python3 run_unified_confirmatory.py --suite all --trials 30 --out-dir /agent/repos/PRAP/prototype/seed_verify_20261130/grid --seed-prefix verify-20261130
+2026-11-30 17:28:45 +0800 END grid-all: exit 2
+2026-11-30 17:28:45 +0800 phase live finished rc=2
+2026-11-30 17:28:45 +0800 BEGIN compare: /usr/bin/python3 summarize_seed_verify.py --root /agent/repos/PRAP/prototype/seed_verify_20261130
+2026-11-30 17:28:45 +0800 END compare: exit 0
+2026-11-30 17:28:45 +0800 phase compare finished rc=0

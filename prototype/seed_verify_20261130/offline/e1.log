@@ -1,0 +1,51 @@
+
+===== e1 =====
+PRAP 原型 E1 最小实验（HORIZON=40 ticks）
+
+== 场景 1：TTL 释放（持约者挂死 -> 自动释放 -> 等待者接管）==
+  [PASS] A 在 t=1 获授  (granted_at=1)
+  [PASS] B 被 DENY 后停靠（t=2）  (blocked_from=2)
+  [PASS] A 挂死后租约在 t=6 自动过期  (expires=1)
+  [PASS] B 在过期 tick 接管  (granted_at=6)
+  [PASS] B 无死锁地完成事务  (completed_at=8)
+  [PASS] 终态：apple1 已由 B 送达投放点  (world@(0,4))
+  [PASS] A 收到 EXPIRED 通知
+
+== 场景 1b：续约路径（RENEW 延长持有，接管推迟到新到期 tick）==
+  [PASS] A 续约成功  (renews=1)
+  [PASS] B 在续约后的到期 tick (11) 才接管  (granted_at=11)
+  [PASS] B 完成事务
+
+== 场景 2：L4 信念校验（版本号比较，无 LLM 参与）==
+  [PASS] healthy -> ok  (ok)
+  [PASS] 落后世界 -> stale  (stale)
+  [PASS] 引用不存在的 key -> deviation  (deviation)
+  [PASS] 版本超前 -> deviation  (deviation)
+
+== 场景 3：确定性（同脚本两次运行一致 + WAL redo 重放）==
+  [PASS] 两次运行日志完全一致
+  [PASS] 两次运行终态完全一致
+  [PASS] WAL redo 重放重建终态  (5 keys replayed)
+
+== 场景 4：L5 订阅管道（被订阅 key 变化 -> STATE_UPDATE 推送）==
+  [PASS] 订阅者收到 STATE_UPDATE  (updates=1)
+  [PASS] 订阅决策已入日志（供 E3 校准）
+
+== 场景 5（v0.2.2）：deviation 隔离（不授予/不入队）==
+  [PASS] B 携错误信念 -> 被标记 suspect  (suspect)
+  [PASS] suspect 期间未被授予租约（A 释放后也没有）  (b_lease=False)
+  [PASS] suspect 期间未入等待队列  (b_queued=False)
+  [PASS] 隔离未被架空：B 从未发生被拒提交（因为根本拿不到租约）  (rejects=0)
+  [PASS] B 以正确信念重新 INTENT -> 解除隔离  (ok)
+  [PASS] 解除后授予并接受提交（A + B 两次）  (commits=2)
+  [PASS] A 已送达的苹果未被 B 破坏  (world@(0,4))
+
+== 场景 6（v0.2.2）：隔离绕过关闭（renew 闸门 + TTL 兜底）==
+  [PASS] suspect 的续约被拒（ttl_end 保持 6，未被续成 16）  (ttl=6)
+  [PASS] suspect 的新 INTENT 不授予、不入队  (queued=False)
+  [PASS] TTL 兜底：B 的在途租约 t=6 过期  (expires=2)
+  [PASS] 健康 C 在过期后正常获得资源（活性保持）
+  [PASS] C 信念正确 -> ok（隔离不误伤他人）  (ok)
+
+结果：31/31 通过
+全部通过：TTL 释放 / 续约 / L4 分类 / 确定性重放 / L5 订阅 均按规范工作。

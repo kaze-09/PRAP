@@ -1,0 +1,10 @@
+
+===== design-selftest =====
+selftest 1 ok: healthy scripted release
+selftest 2 ok: lease-only wrong release (outer=21)
+selftest 3 ok: gate isolates B, no wrong release
+selftest 4 ok: +1 mm of the current bore stays a deviation
+selftest 5 ok: gate+reassign, A finishes after B is isolated
+selftest 6 ok: gate+pin, B not isolated, correct release
+selftest 7 ok: plan slip under the gate is granted, wrong release
+all selftests passed

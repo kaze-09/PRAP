@@ -523,7 +523,18 @@ def main() -> int:
                     default="all")
     ap.add_argument("--trials", type=int, default=None)
     ap.add_argument("--no-resume", action="store_true")
+    ap.add_argument("--out-dir", default=None,
+                    help="write logs here instead of design_doc_rerun/")
+    ap.add_argument("--seed-prefix", default=None,
+                    help="seed prefix (default: design-doc; plan-slip becomes <prefix>-planslip)")
     args = ap.parse_args()
+
+    global OUT_DIR, SEED_PREFIX, PLANSLIP_SEED_PREFIX
+    if args.out_dir:
+        OUT_DIR = os.path.abspath(args.out_dir)
+    if args.seed_prefix:
+        SEED_PREFIX = args.seed_prefix
+        PLANSLIP_SEED_PREFIX = args.seed_prefix + "-planslip"
 
     if args.suite == "selftest":
         return selftest()
